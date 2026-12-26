@@ -10,8 +10,7 @@ Training code of the gray-box models GB-C, GB-F and GB-R.
 pip install -r requirements.txt
 ```
 
-Set the paths of the dataset in `config.yaml`: `data.dry_wav` (dry input) and `data.recordings` (pedal recordings,
-with `{pedal}`, `{gain}` and `{tone}` filled in by the code). Every other setting is also in `config.yaml`.
+Set the paths of the dataset in `config.yaml`: `data.dry_wav` (dry input) and `data.recordings` (pedal recordings). Every other setting is also in `config.yaml`.
 
 ## 1. Prepare the data (once per pedal)
 
@@ -60,15 +59,17 @@ python eval.py --pedal janray --model GB-R --fold 0 --device cuda:0 --run 2026-1
 
 Writes `test.json` (ESR and MR-STFT over the test set) and `test_by_knob.csv` (per knob setting) to the run folder.
 
+
 ## Citation
 
-TODO: cite. The paper is under review.
+TODO: cite. The relative paper is currently under review.
+It should be hopefully out soon.
 
 ```bibtex
 @misc{dalri2026modular,
   title   = {Modular and Generalized Gray-Box Architectures for Interpretable Parametric Analog Overdrive Modeling},
   author  = {Dal R{\'\i}, Francesco Ardan and Conci, Nicola},
   note    = {Under review},
-  year    = {2026}
+  year    = {2027}
 }
 ```
