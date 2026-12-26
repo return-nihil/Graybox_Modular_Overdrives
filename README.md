@@ -27,7 +27,7 @@ This writes the chunk table of each pedal to `data/` (chunk positions and the sp
 One model, one pedal, one fold:
 
 ```bash
-python train.py --pedal janray --model GB-R --fold 0 --device cuda:0 --run 2026-12-26_15-00
+python train.py --pedal janray --model GB-R --fold 0 --device cuda:0 --run 2027_myrun
 ```
 
 - `--model`: `GB-C`, `GB-F` or `GB-R`
@@ -41,7 +41,7 @@ Arguments left out are taken from `config.yaml`. Results go to `runs/<run>/<peda
 All models and folds of one pedal:
 
 ```bash
-RUN=2026-12-26_15-00
+RUN=2027_myrun
 for fold in 0 1 2 3 4; do
   for model in GB-C GB-F GB-R; do
     python train.py --pedal janray --model $model --fold $fold --device cuda:0 --run $RUN
@@ -54,7 +54,7 @@ done
 Same arguments as the training:
 
 ```bash
-python eval.py --pedal janray --model GB-R --fold 0 --device cuda:0 --run 2026-12-26_15-00
+python eval.py --pedal janray --model GB-R --fold 0 --device cuda:0 --run 2027_myrun
 ```
 
 Writes `test.json` (ESR and MR-STFT over the test set) and `test_by_knob.csv` (per knob setting) to the run folder.
