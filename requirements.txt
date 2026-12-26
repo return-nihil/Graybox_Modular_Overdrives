@@ -1,0 +1,7 @@
+# tested with python 3.10.12, torch 2.14.1, numpy 1.23.4, pandas 2.2.3, soundfile 0.14.0, pyyaml 6.0.2, tqdm 4.69.0
+torch
+numpy
+pandas
+soundfile
+pyyaml
+tqdm

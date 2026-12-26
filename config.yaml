@@ -1,0 +1,78 @@
+pedal: janray                          # janray, ocd, redllama... Whatever
+model: GB-R                            # GB-C, GB-F, GB-R
+fold: 0
+output_root: runs
+
+data:
+  dry_wav: your_path_to_pOD-set_input_file
+  recordings: your_path_to_pOD-set_data #/{pedal}/a_{pedal}_g{gain}_t{tone}.wav
+  knob_positions: [0, 1, 2, 3, 4, 5]
+  index_dir: data
+  chunk_size: 4096
+  pre_roll: 4096                       # input context before each chunk, NOT scored
+  segment_seconds: 1.0                 
+  seed: 1337                         
+  folds: 5
+  trainval_fraction: 0.4               # the rest of the segments is the test set
+  val_fraction: 0.2
+
+models:
+  GB-C: []
+  GB-F: [pre, bias, memory, shaper, clean, level]
+  GB-R: [pre, bias, memory, shaper, clean, level, residual]
+
+graybox:
+  reference_hz: 1000.0                 # filters are normalised to 0 dB here
+  dc_block_hz: 10.0
+  drive_db_range: [-24.0, 30.0]        # drive d(g) = d0 + E g^kappa: d0
+  gain_extra_max_db: 42.0              # E
+  gain_gamma_range: [0.45, 2.0]        # kappa
+  output_db_max: 24.0
+  level_delta_db: 12.0
+  pre_eq: {max_db: 12.0, delta_db: 9.0, delta_oct: 1.5}
+  tone_eq: {max_db: 12.0, delta_db: 10.0, delta_oct: 1.5}
+  bias: {static_max: 0.25, dynamic_max: 0.35, tau_ms: [1.0, 20.0]}
+  clipper: {points: 33, gain_points: 9, scale_range: [0.3, 3.0], asymmetry_max_log: 0.5, increment_floor: 0.004}
+  shaper: {points: 33, range: 1.5, hp_hz: [10.0, 400.0], lp_hz: [800.0, 20000.0]}
+  memory:
+    depth_max: 0.30
+    tau_ms: [[0.05, 0.2], [0.2, 0.8], [0.6, 2.5], [2.0, 6.0], [5.0, 12.0], [10.0, 20.0]]
+  clean: {level_db: [-48.0, 6.0], level_delta_db: 24.0, init_db: -24.0, hp_hz: [10.0, 1500.0], lp_hz: [800.0, 20000.0]}
+  residual: {channels: 8, kernel: 3, dilations: [1, 2, 4, 8, 16, 32], max_amplitude: 0.25}
+
+loss:
+  stft_resolutions: [[128, 64], [256, 128], [512, 256], [1024, 512]]   # (FFT size, hop)
+  weights: {time: 0.30, stft: 4, esr: 1, dc: 0.01}
+
+regularizers:
+  spline_smooth_x: 0.00001
+  spline_smooth_gain: 0.00002
+  shaper_smooth_x: 0.00001
+  shaper_activity: 0.001
+  shaper_flatness: 0.000002
+  pre_filter: 0.000002
+  tone_filter: 0.000002
+  dynamic_bias: 0.00005
+  memory: 0.000005
+  output_level: 0.000003
+  residual: 0.5
+
+training:
+  device: cuda:0
+  seed: 1337                    
+  epochs: 40
+  batch_size: 64
+  workers: 4
+  lr: 0.0008
+  weight_decay: 0.000001
+  grad_clip: 2.0
+  lr_factor: 0.5                       # plateau schedule on the validation STFT
+  lr_patience: 2
+  lr_threshold: 0.0001
+  min_lr: 0.000002
+  early_stopping_patience: 5
+  early_stopping_after: 20
+  residual_warmup_epochs: 15           # GB-R: residual off, then ramped to 1
+  residual_ramp_epochs: 5
+  residual_lr_scale: 0.25
+  residual_weight_decay: 0.0001
