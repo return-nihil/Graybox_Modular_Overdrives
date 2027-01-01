@@ -72,7 +72,23 @@ training:
   min_lr: 0.000002
   early_stopping_patience: 5
   early_stopping_after: 20
+  pooled_validation: true              # false: mean of the per-batch values
   residual_warmup_epochs: 15           # GB-R: residual off, then ramped to 1
   residual_ramp_epochs: 5
   residual_lr_scale: 0.25
   residual_weight_decay: 0.0001
+
+experiments:                           # ablation and generalization studies (experiments/)
+  split: {fraction: 0.3, val_fraction: 0.2, test_fraction: 0.2}   # single split: 30 % of the segments, 60/20/20
+  training: {epochs: 30, lr_patience: 5, early_stopping_patience: 10, early_stopping_after: 0,
+             residual_warmup_epochs: 10, pooled_validation: false} 
+  ablation:
+    modules: [pre, bias, memory, shaper, clean, level]
+    train_fraction: 0.3                # fixed random subset of the training chunks
+    training: {epochs: 20, lr_patience: 4, early_stopping_patience: 8}
+  generalization:                      # (gain, tone) settings of each training grid; grid 36 (all) is the reference
+    grids:
+      "3": [[0, 0], [2, 3], [5, 5]]
+      "4": [[0, 0], [0, 5], [5, 0], [5, 5]]
+      8-A: [[0, 0], [0, 5], [5, 0], [5, 5], [1, 1], [1, 4], [4, 1], [4, 4]]
+      8-B: [[0, 0], [0, 5], [5, 0], [5, 5], [1, 2], [2, 4], [3, 1], [4, 3]]
